@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  status    String    @default("pending")
+  total     Float
+  items     OrderItem[]
+  createdAt DateTime  @default(now())
+
+  @@map("orders") // Maps the Prisma model 'Order' to the SQL table 'orders'
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId String   // comes from Product Service (Mongo ID)
+  quantity  Int
+  price     Float
+
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  @@map("order_items") // Maps the Prisma model 'OrderItem' to the SQL table 'order_items'
+}
